@@ -40,12 +40,22 @@ html {
 body {
   margin: 0;
   background: var(--bg);
-  background-image: radial-gradient(var(--dot) 1px,transparent 1.2px);
-  background-size: 18px 18px;
-  background-attachment: fixed;
   color: var(--ink);
   font: 16px/1.55 Inter,system-ui,sans-serif;
   overflow-x: clip;
+}
+
+/* The dot grid stays still while the page scrolls. It lives on its own fixed
+   layer rather than as a fixed background, which would make the browser
+   repaint the whole page at every step of a scroll. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px,transparent 1.2px);
+  background-size: 18px 18px;
 }
 
 a {
@@ -66,9 +76,12 @@ img {
 .paper {
   position: relative;
   isolation: isolate;
-  background: color-mix(in srgb,var(--paper) 70%,transparent);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  /* The app's paper covers 70% and blurs what is under it by 20px. Here,
+     what is under it is the dot grid, which a 20px blur turns into the
+     ground's own colour: mixing the colours gives the same look, where a
+     real blur over a page this tall slowed scrolling to 20 frames a
+     second in Firefox and Safari. */
+  background: color-mix(in srgb,var(--paper) 70%,var(--bg));
   box-shadow: inset 0 0 0 1px var(--edge),0 1px 2px #0000000f,0 24px 60px -30px #1a2a3340;
 }
 
