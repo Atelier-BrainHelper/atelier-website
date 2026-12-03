@@ -8,6 +8,8 @@ What it does:
   fetches one file instead of seven;
 - puts the SVG sprite of the icons in `src/icons/` where the page has its
   `<!-- icons … -->` comment, keeping only the icons the page uses;
+- writes the latest release of the app (`src/release.json`) where the
+  page says `{{release.tag}}` or `{{release.date}}`;
 - copies the other files the page needs (images, fonts, licences) as
   they are.
 
@@ -19,6 +21,8 @@ Usage: python3 scripts/build.py [output folder, default dist]
 
 from __future__ import annotations
 
+import datetime
+import json
 import re
 import shutil
 import sys
@@ -31,6 +35,7 @@ STYLESHEET = re.compile(r'<link rel="stylesheet" href="(styles/[^"]+)">\n?')
 SCRIPT = re.compile(r'<script src="(scripts/[^"]+)"></script>\n?')
 ICONS_SLOT = re.compile(r"<!-- icons\b.*?-->\n?")
 USED_ICON = re.compile(r'href="#i-([a-z0-9-]+)"')
+RELEASE_FIELD = re.compile(r"\{\{release\.([a-z]+)\}\}")
 # Files the page uses, copied as they are: path in src/ -> path in the site.
 # The licences of the icons and the font travel with them.
 ASSETS = {
@@ -73,6 +78,28 @@ def icon_sprite(page: str) -> str:
     )
 
 
+def release_fields() -> dict[str, str]:
+    """The latest release of the app, as the page shows it: its tag
+    (`v0.1.0`) and its date in British English ("2 December 2026").
+    `src/release.json` is updated by the release workflow (ADR 0040)."""
+    release = json.loads((SOURCE / "release.json").read_text(encoding="utf-8"))
+    day = datetime.date.fromisoformat(release["date"])
+    return {"tag": release["tag"], "date": f"{day.day} {day:%B %Y}"}
+
+
+def fill_release(page: str) -> str:
+    """Replaces every `{{release.…}}` in the page; an unknown field stops
+    the build rather than reach the site."""
+    fields = release_fields()
+
+    def field_value(match: re.Match[str]) -> str:
+        if match.group(1) not in fields:
+            sys.exit(f"error: the page uses {match.group(0)}, but release.json gives only {sorted(fields)}")
+        return fields[match.group(1)]
+
+    return RELEASE_FIELD.sub(field_value, page)
+
+
 def main() -> None:
     output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
     if output.exists():
@@ -82,6 +109,7 @@ def main() -> None:
     page = (SOURCE / "index.html").read_text(encoding="utf-8")
     page = STYLESHEET.sub(inline_stylesheet, page)
     page = SCRIPT.sub(inline_script, page)
+    page = fill_release(page)
     # The sprite is built last, so icons used by the scripts count too.
     page = ICONS_SLOT.sub(lambda _: icon_sprite(page), page, count=1)
     (output / "index.html").write_text(page, encoding="utf-8")

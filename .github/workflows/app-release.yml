@@ -1,0 +1,100 @@
+# When atelier-desktop publishes a release, its release workflow sends an
+# "app-released" signal here (ADR 0040). This workflow records the new
+# version in src/release.json, on a branch cut from proto, and opens a pull
+# request with what a person must still check by hand: the roadmap, the
+# sketch of the app, the comparison with other apps.
+#
+# It can also be run by hand, from the Actions tab, to test it or to catch
+# up a release whose signal was lost.
+#
+# Needs, in the organisation's Settings › Actions › General: "Allow GitHub
+# Actions to create and approve pull requests".
+
+name: App release
+
+on:
+  repository_dispatch:
+    types: [app-released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag (v0.1.0)"
+        required: true
+      date:
+        description: "The release's date (YYYY-MM-DD)"
+        required: true
+      theme_changed:
+        description: "Did src/theme.rs change since the previous release?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      # From the signal, or from the form when run by hand. Passed through
+      # the environment, never pasted into a command.
+      TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+      RELEASE_DATE: ${{ github.event.client_payload.date || inputs.date }}
+      THEME_CHANGED: ${{ github.event.client_payload.theme_changed || inputs.theme_changed }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: proto
+
+      - name: Record the release
+        id: record
+        run: |
+          python3 scripts/set-release.py "${TAG}" "${RELEASE_DATE}"
+          # The site already shows this release (a signal sent twice): nothing to do.
+          if git diff --quiet; then
+            echo "The site already shows ${TAG}."
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Check
+        if: steps.record.outputs.changed == 'true'
+        run: scripts/check.sh
+
+      - name: Open the pull request
+        if: steps.record.outputs.changed == 'true'
+        run: |
+          branch="chore/site-for-${TAG}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "${branch}"
+          git commit -am "chore: the site shows Atelier ${TAG#v}"
+          git push --force origin "${branch}"
+
+          theme_line="- [ ] The sketch of the app still looks like the app"
+          if [ "${THEME_CHANGED}" = "true" ]; then
+            theme_line="${theme_line} ⚠️ \`atelier-desktop/src/theme.rs\` changed in this release"
+          fi
+
+          cat > body.md << EOF
+          Atelier ${TAG#v} was released on ${RELEASE_DATE}. This pull request
+          updates the version and the date shown on the site
+          (\`src/release.json\`). Before merging, check what can't be updated
+          by itself:
+
+          - [ ] The roadmap: which phase is done, which is in progress
+          ${theme_line}
+          - [ ] "Coming from …?" and the full comparison are still true, and their date is recent
+          - [ ] The download instructions still match the release notes
+
+          After merging into \`proto\`, merge \`proto\` into \`main\` to publish.
+          EOF
+
+          if gh pr view "${branch}" > /dev/null 2>&1; then
+            gh pr edit "${branch}" --body-file body.md
+          else
+            gh pr create --base proto --head "${branch}" \
+              --title "Update the site for Atelier ${TAG#v}" --body-file body.md
+          fi

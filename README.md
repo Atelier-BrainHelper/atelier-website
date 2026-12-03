@@ -20,6 +20,19 @@ On each push to `main`, GitHub Actions checks the sources, builds `dist/`
 and publishes it (`.github/workflows/pages.yml`). Work happens on `proto`,
 like in the other repositories.
 
+## When the app is released
+
+The version and the date the site shows are in `src/release.json`. When
+`atelier-desktop` publishes a release (not a release candidate), it sends
+a signal here, and the "App release" workflow
+(`.github/workflows/app-release.yml`) opens a pull request to `proto`
+that updates them, with a list of what to check by hand: the roadmap, the
+sketch of the app, the comparison. To record a release by hand:
+
+```bash
+python3 scripts/set-release.py v0.1.0 2026-12-14
+```
+
 ## Where to find what
 
 ```
@@ -31,6 +44,7 @@ src/
   scripts/system.js      macOS or Linux: the window's buttons, the download button
   scripts/app-sketch.js  opening a document, dragging whiteboard cards
   scripts/coming-from.js the facts about each app (the `apps` list) and its animation
+  release.json           the latest release of the app: its tag and its date
   icons/                 the Lucide icons, one file each, with their licence
   fonts/                 Lilex 2.630, the app's code font, with its licence
   icon.png               the app's icon, 128 px
