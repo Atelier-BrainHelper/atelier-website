@@ -8,35 +8,51 @@ download links.
 **For whom**: anyone who changes the site. The reasons behind it are in
 [ADR 0040](../atelier-docs/adr/0040-public-website.md).
 
-## How it works
+## Two versions of the same site
 
-- One page, `index.html`, in plain HTML, CSS and JavaScript. No build
-  step: open the file in a browser to see it.
-- GitHub Pages serves the `main` branch as it is (`.nojekyll` turns off
-  Jekyll). Work happens on `proto`, like in the other repositories, and
-  reaches the site when it is merged into `main`.
-- Files next to the page:
-  - `icon.png`: the app's icon, 128 px;
-  - `grain.png`: the paper's grain, the same texture as the app's;
-  - `fonts/Lilex-Regular.woff2`: Lilex 2.630, the app's code font, with
-    its licence (`fonts/OFL.txt`).
+- **`src/`, the readable version**: the one we edit. The page is split
+  into short files, laid out to be read.
+- **`dist/`, the compressed version**: the one GitHub Pages serves. One
+  HTML file with its styles, scripts and icons inside it, compressed.
+  `scripts/build.sh` makes it from `src/`; it is never committed.
 
-## Where to find what in `index.html`
+On each push to `main`, GitHub Actions checks the sources, builds `dist/`
+and publishes it (`.github/workflows/pages.yml`). Work happens on `proto`,
+like in the other repositories.
 
-- `<style>`: the site first, then the app sketch (`/* the app window */`),
-  then "Coming from…".
-- The SVG sprite at the top of `<body>`: every Lucide icon the page uses.
-- The scripts at the end of `<body>`:
-  - the visitor's system (the window's buttons, the download button);
-  - the app sketch (opening a document, dragging whiteboard cards);
-  - "Coming from…" (the facts about each app are in the `apps` list).
+## Where to find what
 
-## Checks
-
-```bash
-scripts/check.sh
+```
+src/
+  index.html             the page: its structure and its text
+  styles/site.css        the site: colours, paper, sections
+  styles/app-sketch.css  the window drawn in the first screen
+  styles/coming-from.css "Coming from …?"
+  scripts/system.js      macOS or Linux: the window's buttons, the download button
+  scripts/app-sketch.js  opening a document, dragging whiteboard cards
+  scripts/coming-from.js the facts about each app (the `apps` list) and its animation
+  icons/                 the Lucide icons, one file each, with their licence
+  fonts/                 Lilex 2.630, the app's code font, with its licence
+  icon.png               the app's icon, 128 px
+  grain.png              the paper's grain (made by scripts/make-grain.py)
+scripts/
+  check.sh               the checks to run before a commit
+  build.sh               builds dist/
+  serve.sh               builds dist/ and shows it on http://localhost:8000
 ```
 
-It checks that every file the page points to exists, that every icon it
-uses is in the sprite, and that the page only loads from the hosts it is
-allowed to.
+To add an icon, put its file from [Lucide](https://lucide.dev) in
+`src/icons/` and use it with `<svg class="lucide"><use href="#i-name"/></svg>`;
+the build only keeps the icons the page uses.
+
+## Commands
+
+```bash
+scripts/check.sh            # before every commit
+scripts/serve.sh            # see the site as GitHub Pages shows it
+scripts/serve.sh --readable # the same, not compressed, to debug
+```
+
+The compression uses [minify](https://github.com/tdewolff/minify), one
+program with no dependencies (MIT licence): `brew install minify`. The
+rest is the Python standard library.

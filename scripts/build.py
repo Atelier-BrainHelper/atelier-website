@@ -1,0 +1,100 @@
+"""Assembles the website from its readable sources in `src/` into `dist/`.
+
+What it does:
+
+- copies `src/index.html` into `dist/`, with every local stylesheet
+  (`<link rel="stylesheet" href="styles/…">`) and every local script
+  (`<script src="scripts/…">`) written inside the page, so the browser
+  fetches one file instead of seven;
+- puts the SVG sprite of the icons in `src/icons/` where the page has its
+  `<!-- icons … -->` comment, keeping only the icons the page uses;
+- copies the other files the page needs (images, fonts, licences) as
+  they are.
+
+It does not compress anything: `scripts/build.sh` runs `minify` on the
+result. Only the Python standard library is used.
+
+Usage: python3 scripts/build.py [output folder, default dist]
+"""
+
+from __future__ import annotations
+
+import re
+import shutil
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "src"
+
+STYLESHEET = re.compile(r'<link rel="stylesheet" href="(styles/[^"]+)">\n?')
+SCRIPT = re.compile(r'<script src="(scripts/[^"]+)"></script>\n?')
+ICONS_SLOT = re.compile(r"<!-- icons\b.*?-->\n?")
+USED_ICON = re.compile(r'href="#i-([a-z0-9-]+)"')
+# Files the page uses, copied as they are: path in src/ -> path in the site.
+# The licences of the icons and the font travel with them.
+ASSETS = {
+    "icon.png": "icon.png",
+    "grain.png": "grain.png",
+    "fonts": "fonts",
+    "icons/LICENSE": "licences/lucide.txt",
+}
+
+
+def inline_stylesheet(match: re.Match[str]) -> str:
+    """The stylesheet's content in a <style> element. Its paths, written
+    from `styles/`, become paths from the page."""
+    css = (SOURCE / match.group(1)).read_text(encoding="utf-8")
+    css = css.replace("url(../", "url(")
+    return f"<style>\n{css}</style>\n"
+
+
+def inline_script(match: re.Match[str]) -> str:
+    """The script's content in a <script> element."""
+    script = (SOURCE / match.group(1)).read_text(encoding="utf-8")
+    return f"<script>\n{script}</script>\n"
+
+
+def icon_sprite(page: str) -> str:
+    """One hidden <svg> holding a <symbol> for every icon the page uses,
+    taken from the Lucide files in `src/icons/`."""
+    symbols = []
+    for name in sorted(set(USED_ICON.findall(page))):
+        icon_file = SOURCE / "icons" / f"{name}.svg"
+        if not icon_file.exists():
+            sys.exit(f"error: the page uses the icon '{name}', but src/icons/{name}.svg is missing")
+        drawing = re.search(r"<svg[^>]*>(.*)</svg>", icon_file.read_text(encoding="utf-8"), re.S)
+        symbols.append(f'<symbol id="i-{name}" viewBox="0 0 24 24">{" ".join(drawing.group(1).split())}</symbol>')
+    return (
+        "<!-- Lucide icons (ISC licence), the same set as the app -->\n"
+        '<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
+        + "".join(symbols)
+        + "</svg>\n"
+    )
+
+
+def main() -> None:
+    output = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist"
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+
+    page = (SOURCE / "index.html").read_text(encoding="utf-8")
+    page = STYLESHEET.sub(inline_stylesheet, page)
+    page = SCRIPT.sub(inline_script, page)
+    # The sprite is built last, so icons used by the scripts count too.
+    page = ICONS_SLOT.sub(lambda _: icon_sprite(page), page, count=1)
+    (output / "index.html").write_text(page, encoding="utf-8")
+
+    for source_path, site_path in ASSETS.items():
+        source, destination = SOURCE / source_path, output / site_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_dir():
+            shutil.copytree(source, destination)
+        else:
+            shutil.copy2(source, destination)
+    print(f"built {output.relative_to(ROOT) if output.is_relative_to(ROOT) else output}")
+
+
+if __name__ == "__main__":
+    main()

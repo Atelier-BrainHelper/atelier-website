@@ -1,0 +1,62 @@
+# Publishes the website on GitHub Pages each time `main` changes
+# (ADR 0040): checks the sources, builds the compressed site in dist/,
+# and deploys it. The compressed site is never committed.
+#
+# In the repository's Settings › Pages, "Source" must be "GitHub Actions".
+
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer push waits for the running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  MINIFY_VERSION: v2.25.0
+  # From the release's checksums.txt, so a changed download is refused.
+  MINIFY_SHA256: bf5908d0266e6bca31e2d89d7ee9ab537f7a4770578382b5120cbf23dc17b2cf
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install minify
+        run: |
+          curl -sSfL -o minify.tar.gz "https://github.com/tdewolff/minify/releases/download/${MINIFY_VERSION}/minify_linux_amd64.tar.gz"
+          echo "${MINIFY_SHA256}  minify.tar.gz" | sha256sum --check
+          tar -xzf minify.tar.gz minify
+          sudo mv minify /usr/local/bin/
+
+      - name: Check
+        run: scripts/check.sh
+
+      - name: Build
+        run: scripts/build.sh
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
