@@ -1,22 +1,63 @@
 /* VOICE  calm product site, the voice of a careful independent maker
-   IDEA   the site is a sheet of Atelier's own "Ice" paper: dot grid, fine ruled rails, like the app's background
-   PICTURE a large framed window of the app (sidebar, page, database view) sitting on the paper
-   COLOUR Ice paper ground, warm ink #37352f, the app's blue #2383e2 as the one accent; white panels; night is the same paper in slate
-   TYPE   Lora 500 for titles (the app's serif), Inter for text, a mono only for shortcut keys and versions
-   LAYOUT ruled centre column with side rails; title across the top, window beneath; then principles grid, roadmap track, comparison table, downloads, footer */
+   IDEA   the site is drawn like the app (ADR 0044): a textured sheet (dot grid
+          and grain), a flat page outlined by one stroke, and paper only for
+          what floats (the navigation bar)
+   COLOUR the app's palette in its Blue tint, in the same OKLCH values as
+          atelier-desktop/src/theme/palette/ (light.rs, dark.rs) and tint.rs
+   TYPE   Lora 500 for titles, Inter for text, Lilex for code and shortcut keys
+   LAYOUT ruled centre column; title across the top, the window beneath; then
+          principles grid, roadmap track, comparison, downloads, footer */
+
+/* The palette, in Blue, the app's default tint. Light and dark come from
+   the visitor's system. Each token has the name and the value of the
+   app's palette. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#e6edf0,#14181a);
-  --dot: light-dark(#c4d0d5,#2a3236);
-  --panel: light-dark(#fbfcfc,#1c2124);
-  --panel2: light-dark(#f3f6f7,#22282b);
-  --ink: light-dark(#37352f,#e7ecee);
-  --mute: light-dark(#6b6a66,#9aa4a8);
-  --rule: light-dark(#c9d4d8,#30393d);
-  --acc: #2383e2;
-  --acc-ink: light-dark(#1b6cc0,#6fb0f2);
-  --ok: light-dark(#2f7d4f,#6cc791);
-  --warn: light-dark(#9a6a10,#e0b45a);
+  --hue: 252;
+  /* How much of the hue the greys take (GREY_TINT and its steps), and how
+     much the strokes and dots take. */
+  --c0: .0003;
+  --c1: .001;
+  --c2: .0016;
+  --c3: .0022;
+  --sc: 1;
+
+  --app-bg: light-dark(oklch(.975 var(--c1) var(--hue)), oklch(.19 calc(var(--c3) + .004) var(--hue)));
+  --page: light-dark(oklch(.998 var(--c0) var(--hue)), oklch(.215 calc(var(--c3) + .002) var(--hue)));
+  --field: light-dark(oklch(.935 var(--c2) var(--hue)), oklch(.27 calc(var(--c3) + .004) var(--hue)));
+  --text: light-dark(oklch(.32 var(--c2) var(--hue)), oklch(.92 var(--c1) var(--hue)));
+  --text-muted: light-dark(oklch(.55 var(--c2) var(--hue)), oklch(.68 var(--c2) var(--hue)));
+  --icon: light-dark(oklch(.55 var(--c2) var(--hue)), oklch(.66 var(--c2) var(--hue)));
+  --placeholder: color-mix(in oklch, var(--text) 30%, transparent);
+  --stroke: light-dark(oklch(.86 calc(.013 * var(--sc)) var(--hue)), oklch(.34 calc(.018 * var(--sc)) var(--hue)));
+  --stroke-soft: light-dark(oklch(.91 calc(.009 * var(--sc)) var(--hue)), oklch(.29 calc(.013 * var(--sc)) var(--hue)));
+  --stroke-strong: light-dark(oklch(.72 calc(.028 * var(--sc)) var(--hue)), oklch(.48 calc(.034 * var(--sc)) var(--hue)));
+  --dot: light-dark(oklch(.80 calc(.011 * var(--sc)) var(--hue) / .7), oklch(.40 calc(.018 * var(--sc)) var(--hue) / .7));
+  --hover: color-mix(in oklch, var(--text) 6%, transparent);
+  --selected-row: color-mix(in oklch, var(--text) 8%, transparent);
+  --code-bg: light-dark(oklch(.968 calc(var(--c2) + .004) var(--hue)), oklch(.245 calc(var(--c3) + .006) var(--hue)));
+  --inline-code: light-dark(oklch(.58 .14 25), oklch(.74 .12 25));
+
+  /* Blue's accent and CTA (tint.rs): a cobalt, and a denim for the
+     buttons that act. */
+  --accent: light-dark(oklch(.56 .165 258), oklch(.72 .13 255));
+  --check: light-dark(oklch(.56 .165 258), oklch(.56 .15 258));
+  --cta: light-dark(oklch(.54 .13 256), oklch(.70 .12 255));
+  --cta-hover: light-dark(oklch(.48 .13 256), oklch(.76 .11 255));
+  --cta-text: light-dark(oklch(.99 0 0), oklch(.18 .03 258));
+  --cta-soft: light-dark(oklch(.935 .035 252), oklch(.31 .05 255));
+  --cta-soft-text: light-dark(oklch(.45 .13 256), oklch(.85 .07 255));
+
+  /* The Paper material (theme/paper.rs): the paper colour at 72 % (78 %
+     dark), its sheen, its top highlight and the app's only shadow. */
+  --paper: light-dark(oklch(.962 calc(var(--c2) + .006) var(--hue) / .72), oklch(.26 calc(var(--c3) + .008) var(--hue) / .78));
+  --sheen: light-dark(#ffffff61, #ffffff0d);
+  --edge: light-dark(#ffffffbf, #ffffff08);
+  --lift: light-dark(#0000001a, #00000073);
+
+  /* The site's own: the roadmap's and the comparison's "yes" and "partly". */
+  --ok: light-dark(oklch(.50 .11 150), oklch(.78 .12 150));
+  --warn: light-dark(oklch(.52 .10 70), oklch(.80 .10 75));
 }
 
 :root[data-theme=light] {
@@ -39,23 +80,36 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--app-bg);
+  color: var(--text);
   font: 16px/1.55 Inter,system-ui,sans-serif;
   overflow-x: clip;
 }
 
-/* The dot grid stays still while the page scrolls. It lives on its own fixed
-   layer rather than as a fixed background, which would make the browser
+::selection {
+  background: color-mix(in oklch, var(--accent) 22%, transparent);
+}
+
+/* The sheet under the page: the dot grid and the app's grain (6 %, in both
+   modes). Both stay still while the page scrolls: they live on fixed
+   layers rather than as a fixed background, which would make the browser
    repaint the whole page at every step of a scroll. */
-body::before {
+body::before,body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+
+body::before {
   background-image: radial-gradient(var(--dot) 1px,transparent 1.2px);
   background-size: 18px 18px;
+}
+
+body::after {
+  background: url(../grain.png) 0 0/256px 256px;
+  opacity: .06;
 }
 
 a {
@@ -66,61 +120,48 @@ img {
   max-width: 100%;
 }
 
-/* the "paper" material of the app: a frosted sheet (70% cover, 20px blur, 5% grain, a sheen from the top left, a light edge) */
-:root {
-  --paper: light-dark(#eef3f5,#1b2023);
-  --edge: light-dark(#ffffffb8,#ffffff14);
-  --sheen: light-dark(#ffffff4d,#ffffff0a);
+/* The Paper material, for what floats over the page: the paper colour over
+   a 20 px blur, a sheen from the top left, a highlight along the top, the
+   grain at 5 %, the stroke and the app's only shadow. Only the navigation
+   bar uses it: a blur this size over the whole page made scrolling slow. */
+.paper {
+  isolation: isolate;
+  background: var(--paper);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+  box-shadow: inset 0 1px 0 var(--edge),0 1px 0 var(--stroke),0 6px 24px var(--lift);
 }
 
-.paper {
-  position: relative;
-  isolation: isolate;
-  /* The app's paper covers 70% and blurs what is under it by 20px. Here,
-     what is under it is the dot grid, which a 20px blur turns into the
-     ground's own colour: mixing the colours gives the same look, where a
-     real blur over a page this tall slowed scrolling to 20 frames a
-     second in Firefox and Safari. */
-  background: color-mix(in srgb,var(--paper) 70%,var(--bg));
-  box-shadow: inset 0 0 0 1px var(--edge),0 1px 2px #0000000f,0 24px 60px -30px #1a2a3340;
+.paper::before,.paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
 }
 
 .paper::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background: url(../grain.png) 0 0/256px 256px;
-  opacity: .05;
-  mix-blend-mode: multiply;
+  background: linear-gradient(135deg,var(--sheen),transparent 42%);
 }
 
 .paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(120% 60% at 0 0,var(--sheen),transparent 42%);
+  background: url(../grain.png) 0 0/256px 256px;
+  opacity: .05;
 }
 
-:root:not([data-theme=light]) .paper::before {
-  mix-blend-mode: normal;
-}
-
+/* The page: flat, one stroke, no grain. */
 .wrap {
   max-width: 1180px;
   margin: 24px auto;
-  border-radius: 18px;
-  border: 1px solid var(--rule);
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+  background: var(--page);
 }
 
 .band {
   padding: clamp(32px,5vw,72px) clamp(16px,4vw,48px);
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--stroke);
 }
 
 h1,h2,h3 {
@@ -152,7 +193,7 @@ p {
 
 .lead {
   font-size: 17px;
-  color: var(--mute);
+  color: var(--text-muted);
   max-width: 58ch;
 }
 
@@ -167,11 +208,10 @@ kbd,.mono {
 }
 
 kbd {
-  border: 1px solid var(--rule);
-  border-bottom-width: 2px;
+  border: 1px solid var(--stroke);
   border-radius: 5px;
   padding: 3px 6px;
-  background: var(--panel);
+  background: var(--code-bg);
 }
 
 /* nav */
@@ -179,9 +219,6 @@ nav {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--rule);
 }
 
 nav .in {
@@ -218,11 +255,11 @@ nav .links {
 
 nav .links a {
   text-decoration: none;
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 nav .links a:hover {
-  color: var(--ink);
+  color: var(--text);
 }
 
 nav .sp {
@@ -238,30 +275,36 @@ nav .sp {
   border-radius: 9px;
   font: 500 15px Inter,sans-serif;
   text-decoration: none;
-  border: 1px solid var(--rule);
-  background: var(--panel);
-  color: var(--ink);
+  border: 1px solid var(--stroke);
+  background: var(--page);
+  color: var(--text);
   white-space: nowrap;
 }
 
+/* A button that acts (download): the CTA colour. */
 .btn.pri {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--cta);
+  color: var(--cta-text);
+  border-color: var(--cta);
 }
 
 .btn.pri kbd {
   background: transparent;
   color: inherit;
-  border-color: color-mix(in srgb,var(--bg) 45%,transparent);
+  border-color: color-mix(in oklch,var(--cta-text) 45%,transparent);
 }
 
 .btn:hover {
-  filter: brightness(1.08);
+  background: color-mix(in oklch,var(--text) 4%,var(--page));
+}
+
+.btn.pri:hover {
+  background: var(--cta-hover);
+  border-color: var(--cta-hover);
 }
 
 .btn:focus-visible,a:focus-visible {
-  outline: 2px solid var(--acc);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -327,16 +370,16 @@ nav .links svg {
 .grid {
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
-  border-top: 1px solid var(--rule);
-  border-left: 1px solid var(--rule);
+  border-top: 1px solid var(--stroke);
+  border-left: 1px solid var(--stroke);
   margin-top: 36px;
 }
 
 .grid>div {
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
+  border-right: 1px solid var(--stroke);
+  border-bottom: 1px solid var(--stroke);
   padding: 24px;
-  background: var(--panel);
+  background: var(--page);
   display: grid;
   gap: 8px;
   align-content: start;
@@ -345,17 +388,17 @@ nav .links svg {
 .grid svg {
   width: 26px;
   height: 26px;
-  color: var(--acc);
+  color: var(--accent);
   stroke-width: 1.6;
   margin-bottom: 6px;
 }
 
 .grid>div {
-  background: color-mix(in srgb,var(--panel) 72%,transparent);
+  background: var(--page);
 }
 
 .grid p {
-  color: var(--mute);
+  color: var(--text-muted);
   font-size: 15px;
 }
 
@@ -381,7 +424,7 @@ nav .links svg {
   right: 0;
   top: 9px;
   height: 2px;
-  background: linear-gradient(90deg,var(--acc) 0 calc(100%*2.5/7),var(--rule) calc(100%*2.5/7));
+  background: linear-gradient(90deg,var(--accent) 0 calc(100%*2.5/7),var(--stroke) calc(100%*2.5/7));
 }
 
 .ph {
@@ -393,20 +436,20 @@ nav .links svg {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--bg);
-  border: 2px solid var(--rule);
+  background: var(--page);
+  border: 2px solid var(--stroke);
   margin-bottom: 16px;
   position: relative;
 }
 
 .ph.done .dot {
-  background: var(--acc);
-  border-color: var(--acc);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .ph.now .dot {
-  border-color: var(--acc);
-  box-shadow: 0 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in oklch,var(--accent) 22%,transparent);
 }
 
 .ph.now .dot::after {
@@ -414,12 +457,12 @@ nav .links svg {
   position: absolute;
   inset: 4px;
   border-radius: 50%;
-  background: var(--acc);
+  background: var(--accent);
 }
 
 .ph .n {
   font-size: 13px;
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 .ph h3 {
@@ -429,7 +472,7 @@ nav .links svg {
 
 .ph p {
   font-size: 14px;
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 .ph .st {
@@ -443,15 +486,15 @@ nav .links svg {
 }
 
 .now .st {
-  color: var(--acc-ink);
+  color: var(--accent);
 }
 
 /* compare */
 .scroll {
   overflow-x: auto;
   margin-top: 36px;
-  border: 1px solid var(--rule);
-  background: var(--panel);
+  border: 1px solid var(--stroke);
+  background: var(--page);
   border-radius: 10px;
 }
 
@@ -465,7 +508,7 @@ nav .links svg {
 }
 
 .cmp thead th {
-  color: var(--ink);
+  color: var(--text);
   font-weight: 600;
   font-size: 15px;
   vertical-align: bottom;
@@ -474,22 +517,22 @@ nav .links svg {
 .cmp thead th small {
   display: block;
   font-weight: 400;
-  color: var(--mute);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
 .cmp tbody th {
-  color: var(--ink);
+  color: var(--text);
   font-weight: 500;
   width: 22%;
 }
 
 .cmp .us {
-  background: color-mix(in srgb,var(--acc) 8%,transparent);
+  background: color-mix(in oklch,var(--accent) 8%,transparent);
 }
 
 .cmp thead .us {
-  border-top: 3px solid var(--acc);
+  border-top: 3px solid var(--accent);
 }
 
 .cmp tr:last-child>* {
@@ -505,7 +548,7 @@ nav .links svg {
 }
 
 .n {
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 .p {
@@ -526,7 +569,7 @@ nav .links svg {
 
 .fine {
   font-size: 13px;
-  color: var(--mute);
+  color: var(--text-muted);
   margin-top: 12px;
 }
 
@@ -535,24 +578,24 @@ nav .links svg {
   display: grid;
   grid-template-columns: minmax(0,1fr) minmax(0,1fr);
   gap: 0;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--stroke);
   margin-top: 36px;
 }
 
 .dl>div {
   padding: 28px;
-  background: var(--panel);
+  background: var(--page);
   display: grid;
   gap: 12px;
   align-content: start;
 }
 
 .dl>div+div {
-  border-left: 1px solid var(--rule);
+  border-left: 1px solid var(--stroke);
 }
 
 .dl p {
-  color: var(--mute);
+  color: var(--text-muted);
   font-size: 15px;
 }
 
@@ -561,7 +604,7 @@ nav .links svg {
   gap: 10px;
   align-items: center;
   flex-wrap: wrap;
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 footer .in {
@@ -570,7 +613,7 @@ footer .in {
   flex-wrap: wrap;
   align-items: center;
   font-size: 14px;
-  color: var(--mute);
+  color: var(--text-muted);
 }
 
 footer .sp {
@@ -592,7 +635,7 @@ footer .sp {
     bottom: 0;
     width: 2px;
     height: auto;
-    background: linear-gradient(var(--acc) 0 36%,var(--rule) 36%);
+    background: linear-gradient(var(--accent) 0 36%,var(--stroke) 36%);
   }
   .ph {
     display: grid;
@@ -624,7 +667,7 @@ footer .sp {
   }
   .dl>div+div {
     border-left: 0;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--stroke);
   }
   nav .links {
     display: none;

@@ -1,28 +1,21 @@
-/* the app window: a live sketch of Atelier as it is today (theme.rs), always in the app's light look */
+/* The app window: a live sketch of Atelier as it is today. It uses the
+   site's palette, which is the app's (theme/palette/), so it follows the
+   visitor's light or dark mode. Flat, like
+   the app: the sheet is textured, the page is outlined, nothing casts a
+   shadow. */
 .win {
-  --w-bg: #e3eaee;
-  --w-dot: #c3ced3;
-  --w-sheet: #fff;
-  --w-ink: #37352f;
-  --w-mute: #91918e;
-  --w-head: #9b9a97;
-  --w-icon: #787774;
-  --w-line: #37352f1f;
-  --w-hover: #37352f0f;
-  --w-sel: #37352f14;
-  --w-acc: #2383e2;
   position: relative;
   height: 540px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--stroke);
   border-bottom: 0;
-  border-radius: 12px 12px 0 0;
+  border-radius: 10px 10px 0 0;
   overflow: hidden;
-  color: var(--w-ink);
+  color: var(--text);
   font: 14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,sans-serif;
-  background: var(--w-bg);
-  background-image: radial-gradient(var(--w-dot) .85px,transparent 1.1px);
+  background: var(--app-bg);
+  background-image: radial-gradient(var(--dot) .9px,transparent 1.15px);
   background-size: 18px 18px;
-  box-shadow: 0 30px 60px -40px #0005;
+  background-position: 9px 9px;
 }
 
 .win[data-os=linux] {
@@ -35,14 +28,13 @@
   inset: 0;
   background: url(../grain.png) 0 0/256px 256px;
   opacity: .06;
-  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
 .app {
   position: relative;
   display: grid;
-  grid-template-columns: 236px minmax(0,1fr);
+  grid-template-columns: 216px minmax(0,1fr);
   height: 100%;
 }
 
@@ -80,8 +72,10 @@
   background: #28c840;
 }
 
+/* On Linux the window draws its own buttons, on the left like the app's
+   default (window_frame.rs): close, maximise, minimise. */
 .win[data-os=linux] .lights {
-  visibility: hidden;
+  display: none;
 }
 
 .search {
@@ -91,8 +85,8 @@
   height: 38px;
   padding: 0 12px;
   border-radius: 9px;
-  background: #37352f0d;
-  color: #797979;
+  background: var(--field);
+  color: var(--text-muted);
   margin-bottom: 10px;
 }
 
@@ -104,7 +98,7 @@
 .side b {
   font-size: 12px;
   font-weight: 500;
-  color: var(--w-head);
+  color: var(--text-muted);
   margin: 4px 4px 2px;
 }
 
@@ -125,15 +119,15 @@
 }
 
 .doc:hover {
-  background: var(--w-hover);
+  background: var(--hover);
 }
 
 .doc[aria-current=true] {
-  background: var(--w-sel);
+  background: var(--selected-row);
 }
 
 .doc:focus-visible {
-  outline: 2px solid color-mix(in srgb,var(--w-acc) 55%,transparent);
+  outline: 2px solid color-mix(in oklch,var(--accent) 55%,transparent);
   outline-offset: -2px;
 }
 
@@ -145,7 +139,7 @@
 }
 
 .doc.muted {
-  color: var(--w-icon);
+  color: var(--icon);
   cursor: default;
 }
 
@@ -168,9 +162,10 @@
 .sheet {
   position: absolute;
   inset: 8px 8px 0 0;
-  border-radius: 12px 12px 0 0;
-  background: var(--w-sheet);
-  box-shadow: 0 0 0 1px #37352f12,0 1px 3px #0000000d;
+  border-radius: 8px 8px 0 0;
+  background: var(--page);
+  border: 1px solid var(--stroke);
+  border-bottom: 0;
   transition: opacity .25s;
 }
 
@@ -188,7 +183,7 @@
   align-items: center;
   gap: 8px;
   padding: 0 16px;
-  color: var(--w-mute);
+  color: var(--text-muted);
   font-size: 14px;
   z-index: 2;
 }
@@ -197,13 +192,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--w-ink);
+  color: var(--text);
 }
 
 .gtk {
   display: none;
-  gap: 10px;
-  margin-left: auto;
+  gap: 8px;
+  height: 28px;
+  align-items: center;
+  margin-bottom: 6px;
 }
 
 .gtk span {
@@ -212,8 +209,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #0000001a;
-  color: var(--w-ink);
+  background: color-mix(in oklch,var(--text) 8%,transparent);
+  color: var(--text);
 }
 
 .gtk svg {
@@ -294,15 +291,15 @@
   width: 16px;
   height: 16px;
   border-radius: 4px;
-  border: 1.5px solid #37352f59;
+  border: 1.5px solid var(--stroke-strong);
   flex: none;
   display: grid;
   place-items: center;
 }
 
 .todo.done i {
-  background: var(--w-acc);
-  border-color: var(--w-acc);
+  background: var(--check);
+  border-color: var(--check);
 }
 
 .todo.done i::after {
@@ -316,20 +313,21 @@
 }
 
 .todo.done span {
-  color: var(--w-mute);
+  color: var(--text-muted);
   text-decoration: line-through;
 }
 
 .quote {
-  border-left: 3px solid var(--w-ink);
+  border-left: 3px solid var(--text);
   padding-left: 14px;
   margin: 14px 0;
 }
 
 .code {
   font: 13px/1.6 "Lilex",ui-monospace,monospace;
-  background: #f7f6f3;
-  border-radius: 6px;
+  background: var(--code-bg);
+  border: 1px solid var(--stroke-soft);
+  border-radius: 8px;
   padding: 12px 14px;
   margin: 12px 0;
   white-space: pre;
@@ -346,7 +344,7 @@
   display: flex;
   gap: 4px;
   align-items: center;
-  border-bottom: 1px solid var(--w-line);
+  border-bottom: 1px solid var(--stroke-soft);
   margin-bottom: 0;
   padding-bottom: 6px;
 }
@@ -354,14 +352,14 @@
 .tabs span {
   padding: 3px 8px;
   border-radius: 5px;
-  color: var(--w-mute);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
 .tabs span.on {
-  color: var(--w-ink);
+  color: var(--text);
   font-weight: 500;
-  box-shadow: inset 0 -2px 0 var(--w-ink);
+  box-shadow: inset 0 -2px 0 var(--text);
   border-radius: 0;
   padding-bottom: 7px;
   margin-bottom: -7px;
@@ -369,8 +367,8 @@
 
 .tabs .new {
   margin-left: auto;
-  background: #76a5c8;
-  color: #fff;
+  background: var(--cta);
+  color: var(--cta-text);
   border-radius: 6px;
   padding: 3px 10px;
   font-weight: 500;
@@ -385,17 +383,17 @@
 .win th,.win td {
   text-align: left;
   padding: 7px 10px;
-  border-bottom: 1px solid var(--w-line);
+  border-bottom: 1px solid var(--stroke-soft);
   white-space: nowrap;
 }
 
 .win th+th,.win td+td {
-  border-left: 1px solid var(--w-line);
+  border-left: 1px solid var(--stroke-soft);
 }
 
 .win th {
   font-weight: 400;
-  color: var(--w-mute);
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -418,19 +416,26 @@
   line-height: 21px;
 }
 
+/* Select options (theme/palette/options.rs): each colour is a hue, pale
+   with dark text in light mode, deep with light text in dark mode. */
+.tag {
+  background: light-dark(oklch(.93 calc(.035 * var(--strength)) var(--option-hue)), oklch(.33 calc(.05 * var(--strength)) var(--option-hue)));
+  color: light-dark(oklch(.36 calc(.07 * var(--strength)) var(--option-hue)), oklch(.88 calc(.05 * var(--strength)) var(--option-hue)));
+}
+
 .t1 {
-  background: #dbeddb;
-  color: #1c3829;
+  --option-hue: 150;
+  --strength: 1;
 }
 
 .t2 {
-  background: #fdecc8;
-  color: #5c3b0f;
+  --option-hue: 90;
+  --strength: 1;
 }
 
 .t3 {
-  background: #e3e2e0;
-  color: #32302c;
+  --option-hue: var(--hue);
+  --strength: .2;
 }
 
 /* whiteboard */
@@ -459,8 +464,8 @@
   gap: 8px;
   padding: 0 13px;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--w-line),0 2px 8px #0f172a1f;
+  background: var(--page);
+  border: 1px solid var(--stroke);
   font-size: 14px;
   cursor: grab;
   user-select: none;
@@ -470,7 +475,8 @@
 
 .card.drag {
   cursor: grabbing;
-  box-shadow: 0 0 0 1.5px var(--w-acc),0 10px 24px #0f172a29;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 .5px var(--accent);
   z-index: 3;
 }
 
@@ -487,8 +493,8 @@
   gap: 2px;
   padding: 4px;
   border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--w-line),0 2px 8px #0f172a1f;
+  background: var(--page);
+  border: 1px solid var(--stroke);
 }
 
 .tools span {
@@ -497,7 +503,7 @@
   width: 32px;
   height: 32px;
   border-radius: 6px;
-  color: var(--w-icon);
+  color: var(--icon);
 }
 
 .tools svg {
@@ -506,33 +512,10 @@
   stroke-width: 1.75;
 }
 
-.oss {
-  display: inline-flex;
-  gap: 4px;
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
-.oss button {
-  font: 500 13px Inter,sans-serif;
-  min-height: 30px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: 1px solid var(--rule);
-  background: transparent;
-  color: var(--mute);
-  cursor: pointer;
-}
-
-.oss button[aria-pressed=true] {
-  background: var(--panel);
-  color: var(--ink);
-}
-
 .cap {
   font-size: 13px;
-  color: var(--mute);
-  padding: 10px 0 0;
+  color: var(--text-muted);
+  padding: 12px 0 0;
 }
 
 @media(max-width:720px) {
@@ -549,7 +532,7 @@
     gap: 4px;
     padding: 8px 8px 0;
   }
-  .side .lights,.side .search,.side b,.doc.muted {
+  .side .lights,.win[data-os] .side .gtk,.side .search,.side b,.doc.muted {
     display: none;
   }
   .sheet {

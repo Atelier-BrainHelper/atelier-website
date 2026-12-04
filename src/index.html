@@ -14,14 +14,14 @@
 </head>
 <body>
 <!-- icons: scripts/build.py puts the SVG sprite of src/icons/ here -->
-<nav><div class="in">
+<nav class="paper"><div class="in">
   <a class="brand" href="#top"><img src="icon.png" alt="">Atelier</a>
   <div class="links"><a href="#features">Features</a><a href="#roadmap">Roadmap</a><a href="#compare">Compare</a><a href="https://github.com/Atelier-BrainHelper"><svg class="lucide" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></div>
   <span class="sp"></span>
-  <a class="btn pri dl-link" href="#download">Download</a>
+  <a class="btn pri" id="dl-nav" href="#download">Download</a>
 </div></nav>
 
-<div class="wrap paper" id="top">
+<div class="wrap" id="top">
 <section class="band hero" style="border-top:0">
   <div class="top">
     <div style="display:grid;gap:20px">
@@ -30,7 +30,7 @@
     </div>
     <div class="cta">
       <div class="row">
-        <a class="btn pri" id="dl-main" href="#download">Download for macOS</a>
+        <a class="btn pri" id="dl-main" href="#download">Download</a>
         <a class="btn" href="https://github.com/Atelier-BrainHelper">View source</a>
       </div>
       <p class="note">Early alpha for macOS and Linux. Expect rough edges, and keep your own backups.</p>
@@ -42,6 +42,7 @@
     <div class="app">
       <div class="side" role="navigation" aria-label="Documents">
         <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="gtk" aria-hidden="true"><span><svg class="lucide"><use href="#i-x"/></svg></span><span><svg class="lucide"><use href="#i-square"/></svg></span><span><svg class="lucide"><use href="#i-minus"/></svg></span></span>
         <span class="search"><svg class="lucide"><use href="#i-search"/></svg>Search</span>
         <b>Private</b>
         <button type="button" class="doc" data-doc="welcome" aria-current="true"><span class="ic">👋</span>Welcome to Atelier</button>
@@ -52,7 +53,6 @@
       <div class="main" id="main" data-kind="page">
         <div class="sheet"></div>
         <div class="topbar"><span class="crumb" id="crumb"><span>👋</span>Welcome to Atelier</span>
-          <span class="gtk" aria-hidden="true"><span><svg class="lucide"><use href="#i-minus"/></svg></span><span><svg class="lucide"><use href="#i-square"/></svg></span><span><svg class="lucide"><use href="#i-x"/></svg></span></span>
         </div>
 
         <article class="view on" data-view="welcome">
@@ -103,7 +103,7 @@ fn main() {
       </div>
     </div>
   </div>
-  <p class="cap">A working sketch of the app: open each document from the sidebar, and drag the cards on the whiteboard. Nothing is saved. Mockup only, window style:<span class="oss"><button type="button" id="os-mac" aria-pressed="true">macOS</button><button type="button" id="os-linux" aria-pressed="false">Linux</button></span></p>
+  <p class="cap">A working sketch of the app: open each document from the sidebar, and drag the cards on the whiteboard. Nothing is saved.</p>
   </div>
 </section>
 
@@ -180,15 +180,15 @@ fn main() {
     <div class="ver"><span class="mono">{{release.tag}}</span><span>Released {{release.date}}</span><a href="https://github.com/Atelier-BrainHelper/atelier-desktop/releases">All releases</a></div>
   </div>
   <div class="dl">
-    <div>
+    <div id="dl-card-mac">
       <h3>macOS</h3>
       <p>A disk image for Macs with Apple silicon. This build isn't notarised yet: the first time, right-click the app and choose Open.</p>
-      <a class="btn pri" href="https://github.com/Atelier-BrainHelper/atelier-desktop/releases/latest"><svg class="lucide" aria-hidden="true"><use href="#i-download"/></svg>Download .dmg</a>
+      <a class="btn" id="dl-mac" href="{{release.macos}}"><svg class="lucide" aria-hidden="true"><use href="#i-download"/></svg>Download .dmg</a>
     </div>
-    <div>
+    <div id="dl-card-linux">
       <h3>Linux</h3>
       <p>An AppImage for Wayland and X11. Make it executable, then run it; nothing to install.</p>
-      <a class="btn" href="https://github.com/Atelier-BrainHelper/atelier-desktop/releases/latest"><svg class="lucide" aria-hidden="true"><use href="#i-download"/></svg>Download AppImage</a>
+      <a class="btn" id="dl-linux" href="{{release.linux}}"><svg class="lucide" aria-hidden="true"><use href="#i-download"/></svg>Download AppImage</a>
     </div>
   </div>
   <p class="fine">Windows isn't supported for now. Workspaces from this alpha may not open in later alphas, so export anything you care about.</p>

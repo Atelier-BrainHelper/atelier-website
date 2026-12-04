@@ -78,13 +78,28 @@ def icon_sprite(page: str) -> str:
     )
 
 
+# Where GitHub serves a release's files. The download buttons point straight
+# at them, so a visitor gets the file, not the release's page.
+RELEASE_DOWNLOADS = "https://github.com/Atelier-BrainHelper/atelier-desktop/releases/download"
+
+
 def release_fields() -> dict[str, str]:
     """The latest release of the app, as the page shows it: its tag
-    (`v0.1.0`) and its date in British English ("2 December 2026").
+    (`v0.1.0`), its date in British English ("2 December 2026"), and the
+    address of its macOS and Linux files. The files are named by
+    `atelier-desktop/scripts/bundle-macos.sh` and `bundle-linux.sh`
+    (`Atelier-0.1.0-macos-arm64.dmg`); if they change, change them here.
     `src/release.json` is updated by the release workflow (ADR 0040)."""
     release = json.loads((SOURCE / "release.json").read_text(encoding="utf-8"))
+    tag = release["tag"]
+    version = tag.removeprefix("v")
     day = datetime.date.fromisoformat(release["date"])
-    return {"tag": release["tag"], "date": f"{day.day} {day:%B %Y}"}
+    return {
+        "tag": tag,
+        "date": f"{day.day} {day:%B %Y}",
+        "macos": f"{RELEASE_DOWNLOADS}/{tag}/Atelier-{version}-macos-arm64.dmg",
+        "linux": f"{RELEASE_DOWNLOADS}/{tag}/Atelier-{version}-linux-x86_64.AppImage",
+    }
 
 
 def fill_release(page: str) -> str:

@@ -22,7 +22,9 @@ like in the other repositories.
 
 ## When the app is released
 
-The version and the date the site shows are in `src/release.json`. When
+The version and the date the site shows are in `src/release.json`; the
+build turns them into the links of the download buttons, which point
+straight at the release's `.dmg` and `.AppImage`. When
 `atelier-desktop` publishes a release (not a release candidate), it sends
 a signal here, and the "App release" workflow
 (`.github/workflows/app-release.yml`) opens a pull request to `proto`
@@ -38,10 +40,10 @@ python3 scripts/set-release.py v0.1.0 2026-12-14
 ```
 src/
   index.html             the page: its structure and its text
-  styles/site.css        the site: colours, paper, sections
+  styles/site.css        the site: the app's palette (Blue), paper, sections
   styles/app-sketch.css  the window drawn in the first screen
   styles/coming-from.css "Coming from …?"
-  scripts/system.js      macOS or Linux: the window's buttons, the download button
+  scripts/system.js      macOS or Linux, found by itself: the window's buttons, the download buttons
   scripts/app-sketch.js  opening a document, dragging whiteboard cards
   scripts/coming-from.js the facts about each app (the `apps` list) and its animation
   release.json           the latest release of the app: its tag and its date
